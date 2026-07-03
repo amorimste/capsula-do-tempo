@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!--
+    Evita que buscadores indexem a página, já que ela tem um áudio pessoal.
+    Isso NÃO é segurança de verdade (a URL continua acessível a quem tiver o link),
+    veja o README na seção "Privacidade" para mais detalhes.
+  -->
+  <meta name="robots" content="noindex, nofollow">
+  <title>Cápsula do Tempo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!--
+    ============================================================
+    AVISO DE MODO PREVIEW
+    Quando a URL tem ?preview=true, o script.js pula a checagem de
+    data e mostra a Tela 2 direto. Este banner só aparece nesse modo,
+    pra deixar claro (pra você) que está vendo uma prévia e não a
+    experiência real. Ele some sozinho fora do modo preview.
+    ============================================================
+  -->
+  <div id="preview-banner" class="preview-banner hidden" role="status">
+    ⚠️ MODO PREVIEW — isso não é a abertura real. Remova <code>?preview=true</code> da URL para ver o estado normal.
+  </div>
+
+  <main id="app">
+
+    <!-- ===================== TELA 1 — CÁPSULA FECHADA ===================== -->
+    <section id="locked-screen" class="screen hidden">
+      <h1 class="title">Cápsula do Tempo</h1>
+      <p class="subtitle">Sua cápsula do tempo será aberta em...</p>
+
+      <div class="chest-wrap">
+        <svg class="chest chest--locked" viewBox="0 0 240 200" aria-hidden="true">
+          <ellipse class="chest-glow" cx="120" cy="175" rx="95" ry="14"/>
+          <rect class="chest-body" x="20" y="95" width="200" height="90" rx="10"/>
+          <rect class="chest-band" x="20" y="95" width="200" height="14"/>
+          <rect class="chest-band" x="105" y="95" width="30" height="90"/>
+          <path class="chest-lid" d="M 15 95 Q 120 20 225 95 L 225 110 Q 120 45 15 110 Z"/>
+          <rect class="chest-band-lid" x="105" y="45" width="30" height="55" transform="rotate(0)"/>
+          <g class="chest-lock">
+            <rect x="104" y="98" width="32" height="26" rx="4"/>
+            <path d="M 111 98 L 111 86 Q 111 74 120 74 Q 129 74 129 86 L 129 98" fill="none" stroke-width="7"/>
+            <circle cx="120" cy="110" r="4"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="countdown" id="countdown" aria-live="polite">
+        <div class="countdown-unit">
+          <span class="countdown-number" id="cd-days">00</span>
+          <span class="countdown-label">dias</span>
+        </div>
+        <div class="countdown-unit">
+          <span class="countdown-number" id="cd-hours">00</span>
+          <span class="countdown-label">horas</span>
+        </div>
+        <div class="countdown-unit">
+          <span class="countdown-number" id="cd-minutes">00</span>
+          <span class="countdown-label">min</span>
+        </div>
+        <div class="countdown-unit">
+          <span class="countdown-number" id="cd-seconds">00</span>
+          <span class="countdown-label">seg</span>
+        </div>
+      </div>
+
+      <p class="hint">03 de julho de 2027 · horário de Brasília</p>
+    </section>
+
+    <!-- ===================== TELA 2 — CÁPSULA ABERTA ===================== -->
+    <section id="open-screen" class="screen hidden">
+
+      <div class="open-intro" id="open-intro">
+        <h1 class="title">Chegou o dia!</h1>
+        <p class="subtitle">Sua cápsula do tempo está pronta para ser aberta.</p>
+
+        <div class="chest-wrap">
+          <svg class="chest chest--ready" viewBox="0 0 240 200" aria-hidden="true">
+            <ellipse class="chest-glow chest-glow--ready" cx="120" cy="175" rx="95" ry="14"/>
+            <rect class="chest-body" x="20" y="95" width="200" height="90" rx="10"/>
+            <rect class="chest-band" x="20" y="95" width="200" height="14"/>
+            <rect class="chest-band" x="105" y="95" width="30" height="90"/>
+            <path class="chest-lid" d="M 15 95 Q 120 20 225 95 L 225 110 Q 120 45 15 110 Z"/>
+            <rect class="chest-band-lid" x="105" y="45" width="30" height="55"/>
+          </svg>
+        </div>
+
+        <button id="open-btn" class="open-btn" type="button">Abrir cápsula</button>
+      </div>
+
+      <div class="reveal hidden" id="reveal">
+        <canvas id="particles" class="particles"></canvas>
+
+        <svg class="chest chest--open" viewBox="0 0 240 220" aria-hidden="true">
+          <ellipse class="chest-glow chest-glow--ready" cx="120" cy="195" rx="100" ry="15"/>
+          <rect class="chest-body" x="20" y="115" width="200" height="90" rx="10"/>
+          <rect class="chest-band" x="20" y="115" width="200" height="14"/>
+          <rect class="chest-band" x="105" y="115" width="30" height="90"/>
+          <path class="chest-lid chest-lid--open" d="M 15 115 Q 120 10 225 115 L 225 130 Q 120 55 15 130 Z"/>
+          <rect class="chest-band-lid chest-band-lid--open" x="105" y="55" width="30" height="65"/>
+        </svg>
+
+        <p class="reveal-text">Uma mensagem de você, para você.</p>
+
+        <audio id="capsule-audio" controls preload="none">
+          <!--
+            Troque "assets/mensagem.mp4" pelo caminho real do seu áudio.
+            Veja o README, seção "Como trocar o áudio".
+          -->
+          <source src="assets/mensagem.mp4" type="audio/mp4">
+          Seu navegador não suporta áudio incorporado.
+        </audio>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <p>feito com carinho para o seu eu do futuro 💌</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

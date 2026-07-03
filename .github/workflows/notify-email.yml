@@ -1,0 +1,79 @@
+name: Aviso de abertura da cápsula
+
+# ============================================================
+# Este workflow roda 1x por dia, verifica se hoje (no horário de
+# Brasília) é o dia de abertura da cápsula e, se for, envia um
+# e-mail avisando para os dois destinatários configurados abaixo.
+#
+# Requer o secret RESEND_API_KEY configurado no repositório
+# (Settings > Secrets and variables > Actions). Veja o README,
+# seção "Configurando o envio de e-mail", para o passo a passo.
+# ============================================================
+
+on:
+  schedule:
+    # 03:10 UTC = 00:10 no horário de Brasília (UTC-3, sem horário de
+    # verão). Roda pouco depois da meia-noite do dia de abertura.
+    - cron: '10 3 * * *'
+
+  # Permite rodar manualmente pela aba "Actions" do GitHub, útil para
+  # testar o envio de e-mail antes do dia real.
+  workflow_dispatch:
+    inputs:
+      force_send:
+        description: 'Forçar envio agora, ignorando a checagem de data (só para teste)'
+        type: boolean
+        default: false
+
+env:
+  # TROQUE pelo link real do seu GitHub Pages depois de publicar o site.
+  SITE_URL: 'https://SEU-USUARIO.github.io/SEU-REPOSITORIO/'
+  # Data de abertura no formato AAAA-MM-DD (horário de Brasília).
+  TARGET_DATE: '2027-07-03'
+  # Destinatários do aviso.
+  RECIPIENT_1: 'amorim.stephanie@outlook.com'
+  RECIPIENT_2: 'thamirez.98@gmail.com'
+
+jobs:
+  check-and-notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verifica se hoje é o dia da abertura
+        id: check
+        run: |
+          TODAY=$(TZ="America/Sao_Paulo" date +'%Y-%m-%d')
+          echo "Hoje (Brasília): $TODAY / Alvo: $TARGET_DATE"
+          if [ "$TODAY" = "$TARGET_DATE" ] || [ "${{ inputs.force_send }}" = "true" ]; then
+            echo "should_send=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_send=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Envia e-mails via Resend
+        if: steps.check.outputs.should_send == 'true'
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+        run: |
+          set -e
+          BODY_HTML="<p>Olá!</p><p>Hoje é o dia. Sua cápsula do tempo já pode ser aberta.</p><p><a href=\"$SITE_URL\">Clique aqui para abrir a cápsula</a></p>"
+
+          for EMAIL in "$RECIPIENT_1" "$RECIPIENT_2"; do
+            echo "Enviando para $EMAIL..."
+            PAYLOAD=$(jq -n \
+              --arg to "$EMAIL" \
+              --arg html "$BODY_HTML" \
+              '{from: "Cápsula do Tempo <onboarding@resend.dev>", to: [$to], subject: "Sua cápsula do tempo está pronta para ser aberta", html: $html}')
+
+            HTTP_STATUS=$(curl -s -o /tmp/resend_response.json -w '%{http_code}' \
+              -X POST https://api.resend.com/emails \
+              -H "Authorization: Bearer $RESEND_API_KEY" \
+              -H "Content-Type: application/json" \
+              -d "$PAYLOAD")
+
+            echo "Status HTTP: $HTTP_STATUS"
+            cat /tmp/resend_response.json
+            if [ "$HTTP_STATUS" -ge 300 ]; then
+              echo "Falha ao enviar para $EMAIL"
+              exit 1
+            fi
+          done

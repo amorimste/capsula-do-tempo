@@ -110,34 +110,38 @@ pelos e-mails que devem ser avisados.
 5. Atualize o `SITE_URL` no workflow (`.github/workflows/notify-email.yml`)
    com esse endereço.
 
-## Configurando o envio de e-mail (Resend)
+## Configurando o envio de e-mail (Gmail SMTP)
 
 O workflow `.github/workflows/notify-email.yml` roda todo dia às 00:10
 (horário de Brasília) e verifica se a data bate com `TARGET_DATE`. Se bater,
-envia um e-mail para os dois destinatários configurados, usando a
-[Resend](https://resend.com) (tem plano gratuito, sem cartão de crédito).
+envia um e-mail para os dois destinatários configurados, usando a conta
+Gmail de origem via SMTP (action
+[dawidd6/action-send-mail](https://github.com/dawidd6/action-send-mail)).
+
+> Testamos primeiro com a Resend, mas o plano gratuito só permite enviar
+> para o próprio e-mail da conta sem verificar um domínio — como os dois
+> destinatários aqui são endereços diferentes do dono da conta, trocamos
+> para Gmail SMTP, que envia para qualquer destinatário sem precisar de
+> domínio próprio.
 
 **Passo a passo:**
 
-1. Crie uma conta gratuita em [resend.com](https://resend.com).
-2. No painel da Resend, vá em **API Keys** e crie uma chave nova (por
-   exemplo, "capsula-do-tempo"). Copie o valor — ele só é mostrado uma vez.
-3. No GitHub, abra o seu repositório e vá em
+1. Na conta Gmail que vai ser a remetente (ex: `thamirez.98@gmail.com`),
+   ative a **verificação em duas etapas**, se ainda não tiver:
+   [myaccount.google.com/signinoptions/two-step-verification](https://myaccount.google.com/signinoptions/two-step-verification).
+2. Com a verificação em duas etapas ativa, gere uma **senha de app** em
+   [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords)
+   (nome sugerido: "capsula-do-tempo"). O Google mostra uma senha de 16
+   caracteres — copie, ela só aparece uma vez.
+3. No GitHub, abra o repositório e vá em
    **Settings > Secrets and variables > Actions**.
-4. Clique em **New repository secret**.
-   - Name: `RESEND_API_KEY`
-   - Secret: cole a chave copiada no passo 2.
-5. Clique em **Add secret**. Pronto — a chave fica guardada de forma
-   criptografada pelo GitHub e nunca aparece no código nem nos logs.
-
-**Observação importante sobre remetente e destinatários:** por padrão, a
-Resend só permite enviar e-mails de teste (usando `onboarding@resend.dev`)
-para o próprio e-mail com o qual você criou a conta, a não ser que você
-verifique um domínio próprio (gratuito, mas exige acesso às configurações de
-DNS de um domínio). Se ao testar o envio um dos dois e-mails não chegar,
-provavelmente é isso — nesse caso, verifique um domínio na Resend (aba
-**Domains**) e troque o `from` no workflow para um endereço desse domínio
-(ex: `capsula@seudominio.com`).
+4. Clique em **New repository secret** e crie dois secrets:
+   - Name: `GMAIL_USERNAME` → Secret: o e-mail Gmail remetente (ex:
+     `thamirez.98@gmail.com`).
+   - Name: `GMAIL_APP_PASSWORD` → Secret: a senha de app de 16 caracteres
+     gerada no passo 2.
+5. Pronto — os secrets ficam guardados de forma criptografada pelo GitHub e
+   nunca aparecem no código nem nos logs.
 
 **Como testar o envio sem esperar até 2027:** vá na aba **Actions** do
 repositório, escolha o workflow "Aviso de abertura da cápsula", clique em

@@ -5,9 +5,12 @@ name: Aviso de abertura da cápsula
 # Brasília) é o dia de abertura da cápsula e, se for, envia um
 # e-mail avisando para os dois destinatários configurados abaixo.
 #
-# Requer o secret RESEND_API_KEY configurado no repositório
-# (Settings > Secrets and variables > Actions). Veja o README,
-# seção "Configurando o envio de e-mail", para o passo a passo.
+# Envia via SMTP do Gmail. Requer dois secrets configurados no
+# repositório (Settings > Secrets and variables > Actions):
+#   - GMAIL_USERNAME: o endereço Gmail remetente
+#   - GMAIL_APP_PASSWORD: uma senha de app gerada nessa conta Google
+# Veja o README, seção "Configurando o envio de e-mail", para o
+# passo a passo.
 # ============================================================
 
 on:
@@ -48,31 +51,18 @@ jobs:
             echo "should_send=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Envia e-mails via Resend
+      - name: Envia e-mails via Gmail
         if: steps.check.outputs.should_send == 'true'
-        env:
-          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-        run: |
-          set -e
-          BODY_HTML="<p>Olá!</p><p>Hoje é o dia. Sua cápsula do tempo já pode ser aberta.</p><p><a href=\"$SITE_URL\">Clique aqui para abrir a cápsula</a></p>"
-
-          for EMAIL in "$RECIPIENT_1" "$RECIPIENT_2"; do
-            echo "Enviando para $EMAIL..."
-            PAYLOAD=$(jq -n \
-              --arg to "$EMAIL" \
-              --arg html "$BODY_HTML" \
-              '{from: "Cápsula do Tempo <onboarding@resend.dev>", to: [$to], subject: "Sua cápsula do tempo está pronta para ser aberta", html: $html}')
-
-            HTTP_STATUS=$(curl -s -o /tmp/resend_response.json -w '%{http_code}' \
-              -X POST https://api.resend.com/emails \
-              -H "Authorization: Bearer $RESEND_API_KEY" \
-              -H "Content-Type: application/json" \
-              -d "$PAYLOAD")
-
-            echo "Status HTTP: $HTTP_STATUS"
-            cat /tmp/resend_response.json
-            if [ "$HTTP_STATUS" -ge 300 ]; then
-              echo "Falha ao enviar para $EMAIL"
-              exit 1
-            fi
-          done
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          username: ${{ secrets.GMAIL_USERNAME }}
+          password: ${{ secrets.GMAIL_APP_PASSWORD }}
+          from: Cápsula do Tempo <${{ secrets.GMAIL_USERNAME }}>
+          to: ${{ env.RECIPIENT_1 }},${{ env.RECIPIENT_2 }}
+          subject: Sua cápsula do tempo está pronta para ser aberta
+          html_body: |
+            <p>Olá!</p>
+            <p>Hoje é o dia. Sua cápsula do tempo já pode ser aberta.</p>
+            <p><a href="${{ env.SITE_URL }}">Clique aqui para abrir a cápsula</a></p>

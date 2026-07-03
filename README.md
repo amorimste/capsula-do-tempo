@@ -32,7 +32,7 @@ Acesse o site com `?preview=true` no final da URL, por exemplo:
 
 ```
 http://localhost:8000/?preview=true
-https://SEU-USUARIO.github.io/SEU-REPOSITORIO/?preview=true
+https://amorimste.github.io/capsula-do-tempo/?preview=true
 ```
 
 Isso pula a checagem de data e mostra direto a cápsula aberta, com um aviso
@@ -83,7 +83,7 @@ No arquivo `.github/workflows/notify-email.yml`, na seção `env:`:
 
 ```yaml
 env:
-  SITE_URL: 'https://SEU-USUARIO.github.io/SEU-REPOSITORIO/'
+  SITE_URL: 'https://amorimste.github.io/capsula-do-tempo/'
   TARGET_DATE: '2027-07-03'
   RECIPIENT_1: 'amorim.stephanie@outlook.com'
   RECIPIENT_2: 'thamirez.98@gmail.com'
@@ -93,6 +93,12 @@ Troque `SITE_URL` pelo endereço real do seu GitHub Pages, e os `RECIPIENT_*`
 pelos e-mails que devem ser avisados.
 
 ## Publicando no GitHub Pages
+
+> Para este projeto isso já está feito: repositório
+> [amorimste/capsula-do-tempo](https://github.com/amorimste/capsula-do-tempo)
+> (público) com Pages publicado em
+> **https://amorimste.github.io/capsula-do-tempo/**. Os passos abaixo são
+> para quando você reaproveitar este projeto em outro repositório.
 
 1. Crie um repositório no GitHub e suba estes arquivos (`git init`,
    `git add .`, `git commit`, `git remote add origin ...`, `git push`).

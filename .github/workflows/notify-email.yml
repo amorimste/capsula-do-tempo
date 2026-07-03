@@ -26,8 +26,7 @@ on:
         default: false
 
 env:
-  # TROQUE pelo link real do seu GitHub Pages depois de publicar o site.
-  SITE_URL: 'https://SEU-USUARIO.github.io/SEU-REPOSITORIO/'
+  SITE_URL: 'https://amorimste.github.io/capsula-do-tempo/'
   # Data de abertura no formato AAAA-MM-DD (horário de Brasília).
   TARGET_DATE: '2027-07-03'
   # Destinatários do aviso.

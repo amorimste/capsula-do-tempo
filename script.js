@@ -8,20 +8,11 @@ const CONFIG = {
 };
 
 // ============================================================
-// MODO PREVIEW
-// ------------------------------------------------------------
-// Se a URL tiver ?preview=true, a checagem de data é ignorada e a
-// Tela 2 (cápsula aberta) é exibida direto, para você validar a
-// experiência antes do dia real.
-//
-// >>> REMOVER ANTES DE "LACRAR" DEFINITIVAMENTE <<<
-// Depois de validar tudo, apague o bloco `isPreviewMode()` abaixo
-// (ou simplesmente troque seu `return` para `return false;`) para
-// que ninguém possa usar ?preview=true para ver a cápsula antes da hora.
+// Modo preview desativado — a cápsula está lacrada.
+// (Usado antes da abertura para validar a experiência via ?preview=true.)
 // ============================================================
 function isPreviewMode() {
-  const params = new URLSearchParams(window.location.search);
-  return params.get('preview') === 'true';
+  return false;
 }
 
 function isUnlocked() {
